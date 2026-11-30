@@ -1,0 +1,29 @@
+name: .NET Core CI
+
+on:
+  push:
+    branches: [ "main", "week2", "week3" ]
+  pull_request:
+    branches: [ "main", "week2", "week3" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Setup .NET SDK
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '10.0.x'
+
+    - name: Restore Dependencies
+      run: dotnet restore "EmployeeManagement/EmployeeManagement.csproj"
+
+    - name: Build Web API (Release)
+      run: dotnet build "EmployeeManagement/EmployeeManagement.csproj" --configuration Release --no-restore
+
+    - name: Run Automated Tests (Unit & Integration)
+      run: dotnet test "EmployeeManagement.Tests/EmployeeManagement.Tests.csproj" --configuration Release --no-restore --verbosity normal

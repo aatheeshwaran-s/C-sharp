@@ -28,19 +28,34 @@ public class EmployeesController : ControllerBase
             var employees = await _employeeService.GetAllAsync();
             return Ok(employees);
         }
-        catch (TimeoutException ex)
-        {
-            _logger.LogError(ex, "MongoDB connection timeout.");
-            return StatusCode(503, new { error = "Cannot connect to MongoDB. Please ensure your MongoDB service is running on mongodb://localhost:27017." });
-        }
-        catch (MongoConnectionException ex)
+        catch (Exception ex) when (ex is TimeoutException or MongoConnectionException)
         {
             _logger.LogError(ex, "MongoDB connection refused.");
             return StatusCode(503, new { error = "Cannot connect to MongoDB. Please ensure your MongoDB service is running on mongodb://localhost:27017." });
         }
     }
 
-    // 2. GET BY ID: GET /api/employees/{id}
+    // 2. GET PAGED: GET /api/employees/paged?page=1&pageSize=10&sortBy=salary&sortOrder=desc
+    [HttpGet("paged")]
+    public async Task<IActionResult> GetPaged(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        [FromQuery] string? sortBy = "id",
+        [FromQuery] string? sortOrder = "asc")
+    {
+        _logger.LogInformation("Fetching paged employees. Page: {Page}, PageSize: {PageSize}, SortBy: {SortBy}", page, pageSize, sortBy);
+        try
+        {
+            var pagedResult = await _employeeService.GetPagedAsync(page, pageSize, sortBy, sortOrder);
+            return Ok(pagedResult);
+        }
+        catch (Exception ex) when (ex is TimeoutException or MongoConnectionException)
+        {
+            return StatusCode(503, new { error = "Cannot connect to MongoDB. Please ensure your MongoDB service is running on mongodb://localhost:27017." });
+        }
+    }
+
+    // 3. GET BY ID: GET /api/employees/{id}
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -61,7 +76,7 @@ public class EmployeesController : ControllerBase
         }
     }
 
-    // 3. CREATE: POST /api/employees
+    // 4. CREATE: POST /api/employees
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] Employee newEmployee)
     {
@@ -86,14 +101,9 @@ public class EmployeesController : ControllerBase
             _logger.LogError(ex, "MongoDB connection failed.");
             return StatusCode(503, new { error = "Cannot connect to MongoDB. Please ensure your MongoDB service is running on mongodb://localhost:27017." });
         }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Unexpected error communicating with database.");
-            return StatusCode(500, new { error = "Internal server error. Ensure database is running." });
-        }
     }
 
-    // 4. UPDATE: PUT /api/employees/{id}
+    // 5. UPDATE: PUT /api/employees/{id}
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, [FromBody] Employee updatedEmployee)
     {
@@ -117,7 +127,7 @@ public class EmployeesController : ControllerBase
         }
     }
 
-    // 5. DELETE: DELETE /api/employees/{id}
+    // 6. DELETE: DELETE /api/employees/{id}
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

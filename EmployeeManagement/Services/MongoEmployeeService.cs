@@ -14,14 +14,12 @@ public class MongoEmployeeService : IEmployeeService
         _logger = logger;
 
         var clientSettings = MongoClientSettings.FromConnectionString(settings.Value.ConnectionString);
-        // Fail fast if MongoDB server is offline instead of waiting 30 seconds
         clientSettings.ServerSelectionTimeout = TimeSpan.FromSeconds(3);
 
         var client = new MongoClient(clientSettings);
         var database = client.GetDatabase(settings.Value.DatabaseName);
         _employeesCollection = database.GetCollection<Employee>(settings.Value.CollectionName);
 
-        // Run seed in background so web server starts listening immediately
         _ = Task.Run(SeedInitialDataAsync);
     }
 
@@ -50,6 +48,38 @@ public class MongoEmployeeService : IEmployeeService
     public async Task<IEnumerable<Employee>> GetAllAsync()
     {
         return await _employeesCollection.Find(_ => true).ToListAsync();
+    }
+
+    public async Task<PagedResult<Employee>> GetPagedAsync(int pageNumber, int pageSize, string? sortBy = "id", string? sortOrder = "asc")
+    {
+        if (pageNumber < 1) pageNumber = 1;
+        if (pageSize < 1) pageSize = 10;
+        if (pageSize > 100) pageSize = 100;
+
+        var totalCount = await _employeesCollection.CountDocumentsAsync(_ => true);
+
+        var isDesc = sortOrder?.ToLowerInvariant() == "desc";
+        SortDefinition<Employee> sortDef = sortBy?.ToLowerInvariant() switch
+        {
+            "name" => isDesc ? Builders<Employee>.Sort.Descending(e => e.Name) : Builders<Employee>.Sort.Ascending(e => e.Name),
+            "salary" => isDesc ? Builders<Employee>.Sort.Descending(e => e.Salary) : Builders<Employee>.Sort.Ascending(e => e.Salary),
+            "department" => isDesc ? Builders<Employee>.Sort.Descending(e => e.Department) : Builders<Employee>.Sort.Ascending(e => e.Department),
+            _ => isDesc ? Builders<Employee>.Sort.Descending(e => e.Id) : Builders<Employee>.Sort.Ascending(e => e.Id)
+        };
+
+        var items = await _employeesCollection.Find(_ => true)
+            .Sort(sortDef)
+            .Skip((pageNumber - 1) * pageSize)
+            .Limit(pageSize)
+            .ToListAsync();
+
+        return new PagedResult<Employee>
+        {
+            Items = items,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
     }
 
     public async Task<Employee?> GetByIdAsync(int id)

@@ -15,6 +15,36 @@ public class EmployeeService : IEmployeeService
         return Task.FromResult<IEnumerable<Employee>>(_employees.ToList());
     }
 
+    public Task<PagedResult<Employee>> GetPagedAsync(int pageNumber, int pageSize, string? sortBy = "id", string? sortOrder = "asc")
+    {
+        if (pageNumber < 1) pageNumber = 1;
+        if (pageSize < 1) pageSize = 10;
+        if (pageSize > 100) pageSize = 100;
+
+        IEnumerable<Employee> query = _employees;
+
+        query = sortBy?.ToLowerInvariant() switch
+        {
+            "name" => sortOrder?.ToLowerInvariant() == "desc" ? query.OrderByDescending(e => e.Name) : query.OrderBy(e => e.Name),
+            "salary" => sortOrder?.ToLowerInvariant() == "desc" ? query.OrderByDescending(e => e.Salary) : query.OrderBy(e => e.Salary),
+            "department" => sortOrder?.ToLowerInvariant() == "desc" ? query.OrderByDescending(e => e.Department) : query.OrderBy(e => e.Department),
+            _ => sortOrder?.ToLowerInvariant() == "desc" ? query.OrderByDescending(e => e.Id) : query.OrderBy(e => e.Id)
+        };
+
+        var totalCount = _employees.Count;
+        var pagedItems = query.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
+
+        var result = new PagedResult<Employee>
+        {
+            Items = pagedItems,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
+
+        return Task.FromResult(result);
+    }
+
     public Task<Employee?> GetByIdAsync(int id)
     {
         var emp = _employees.FirstOrDefault(e => e.Id == id);

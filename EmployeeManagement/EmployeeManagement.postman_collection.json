@@ -1,12 +1,31 @@
 {
   "info": {
-    "name": "Employee Management API (MongoDB)",
-    "description": "Postman Collection for Employee Management REST API backed by MongoDB.",
+    "name": "Employee Management API (Week 3 Hardened)",
+    "description": "Postman Collection for hardened Employee Management REST API backed by MongoDB with Health Checks, Correlation ID, and Pagination.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "1. Get All Employees",
+      "name": "1. Health Check Endpoint",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5050/health",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5050",
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "2. Get All Employees",
       "request": {
         "method": "GET",
         "header": [],
@@ -26,7 +45,46 @@
       "response": []
     },
     {
-      "name": "2. Get Employee by ID",
+      "name": "3. Get Paged Employees (Pagination & Sorting)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5050/api/employees/paged?page=1&pageSize=2&sortBy=salary&sortOrder=desc",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5050",
+          "path": [
+            "api",
+            "employees",
+            "paged"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "2"
+            },
+            {
+              "key": "sortBy",
+              "value": "salary"
+            },
+            {
+              "key": "sortOrder",
+              "value": "desc"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "4. Get Employee by ID",
       "request": {
         "method": "GET",
         "header": [],
@@ -47,7 +105,7 @@
       "response": []
     },
     {
-      "name": "3. Create New Employee (POST)",
+      "name": "5. Create New Employee (POST)",
       "request": {
         "method": "POST",
         "header": [
@@ -76,7 +134,7 @@
       "response": []
     },
     {
-      "name": "4. Update Employee (PUT)",
+      "name": "6. Update Employee (PUT)",
       "request": {
         "method": "PUT",
         "header": [
@@ -106,7 +164,7 @@
       "response": []
     },
     {
-      "name": "5. Delete Employee (DELETE)",
+      "name": "7. Delete Employee (DELETE)",
       "request": {
         "method": "DELETE",
         "header": [],
@@ -127,7 +185,7 @@
       "response": []
     },
     {
-      "name": "6. Test 404 Error",
+      "name": "8. Test 404 Not Found",
       "request": {
         "method": "GET",
         "header": [],
@@ -148,7 +206,7 @@
       "response": []
     },
     {
-      "name": "7. Test Validation Error (Negative Salary)",
+      "name": "9. Test Validation Error (Negative Salary)",
       "request": {
         "method": "POST",
         "header": [

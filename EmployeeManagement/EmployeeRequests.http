@@ -3,17 +3,27 @@ GET http://localhost:5050/api/employees
 
 ###
 
-### 2. READ ONE Employee by ID (GET)
+### 2. READ PAGED Employees (GET with Pagination & Sorting - Day 12)
+GET http://localhost:5050/api/employees/paged?page=1&pageSize=2&sortBy=salary&sortOrder=desc
+
+###
+
+### 3. HEALTH CHECK Endpoint (Day 13)
+GET http://localhost:5050/health
+
+###
+
+### 4. READ ONE Employee by ID (GET)
 GET http://localhost:5050/api/employees/101
 
 ###
 
-### 3. READ Non-existent Employee (GET 404 test)
+### 5. READ Non-existent Employee (GET 404 test)
 GET http://localhost:5050/api/employees/999
 
 ###
 
-### 4. CREATE a New Employee in MongoDB (POST)
+### 6. CREATE a New Employee in MongoDB (POST)
 POST http://localhost:5050/api/employees
 Content-Type: application/json
 
@@ -26,7 +36,7 @@ Content-Type: application/json
 
 ###
 
-### 5. UPDATE an Employee in MongoDB (PUT)
+### 7. UPDATE an Employee in MongoDB (PUT)
 PUT http://localhost:5050/api/employees/101
 Content-Type: application/json
 
@@ -39,5 +49,5 @@ Content-Type: application/json
 
 ###
 
-### 6. DELETE an Employee from MongoDB (DELETE)
+### 8. DELETE an Employee from MongoDB (DELETE)
 DELETE http://localhost:5050/api/employees/102
